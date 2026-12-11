@@ -24,7 +24,7 @@ that silently re-accepts it.
 
 ## Accepted advisories
 
-Last reviewed: 2026-12-05 (minimatch 11.0.10, cross-spawn 7.1.2, fast-xml-parser 5.12.1)
+Last reviewed: 2026-12-10 (css-what 7.0.0, svgo 4.1.0)
 
 The astro 5 -> 7 upgrade (#54) cleared all eleven astro-chain entries that used
 to be listed here, including the critical one. See
@@ -55,6 +55,37 @@ the audit check on it too.
 
 Remove this entry when typography ships a release on postcss-selector-parser
 7.x; the script reports it as fixable when that happens.
+
+### Pinned to css-what 7 by svgo
+
+| GHSA | Severity | Package | Patched in |
+|---|---|---|---|
+| GHSA-2xp8-p559-r942 | moderate | css-what (astro > svgo > css-what) | >=8.1.0 |
+| GHSA-9j36-46c5-8qff | moderate | css-what (astro > svgo > css-what) | >=8.1.0 |
+| GHSA-4x64-245j-54h4 | moderate | css-what (astro > svgo > css-what) | >=8.1.0 |
+
+Published 2026-12: deeply nested selectors overflow the parser call stack
+(CWE-674), serializing deeply nested selector ASTs exhausts the call stack
+(CWE-674), and raw CSS structural delimiters pass through selectors unescaped,
+which can escape scope in consumers (CWE-116). All three affect css-what
+before 8.1.0.
+
+- **Why it cannot be fixed in place.** The patch exists only in css-what
+  8.1.0. `svgo@4.1.0`, the latest release, declares `css-what: ^7.0.0`, and
+  its `css-select: ^6.0.0` also requires `css-what: ^7.0.0`. Neither
+  `pnpm update` nor an astro upgrade reaches it. A pnpm override to 8 would
+  force a major bump under svgo, and nothing here tests svgo's selector
+  handling.
+- **Why it is accepted.** css-what is installed only through astro, which
+  depends on svgo. svgo is a build-time tool: it works on this repo's own SVG
+  files and CSS, and the built site ships none of it. `astro.config.mjs` sets no
+  svgo option, and this review did not show whether astro calls svgo on the
+  `.svg` imports under `src/assets/icons`. So svgo is
+  installed through astro and used only at build time, if at all. The site is
+  static, so no visitor input reaches the parser.
+
+Remove this entry when svgo (or the svgo that astro uses) accepts
+`css-what` >=8.1.0; the script reports it as fixable when that happens.
 
 ## Two traps worth knowing (from issue #48)
 
