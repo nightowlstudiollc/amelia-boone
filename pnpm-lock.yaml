@@ -65,8 +65,8 @@ importers:
         specifier: ^0.9.12
         version: 0.9.12(@emnapi/runtime@1.11.1)(prettier-plugin-astro@1.1.2(prettier@3.10.3))(prettier@3.10.3)(typescript@6.0.3)
       '@netlify/functions':
-        specifier: ^7.1.0
-        version: 7.1.0
+        specifier: ^7.1.1
+        version: 7.1.1
       '@pagefind/default-ui':
         specifier: ^1.6.0
         version: 1.6.0
@@ -917,16 +917,16 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
 
-  '@netlify/cache@4.2.4':
-    resolution: {integrity: sha512-tKJyqieg6jjwO3j9VD3OWN0bTebZqZWNPA1TkNK9x/p8aMqt0smF0uxWOGx39DNATiViAZrX8v+IV4BSBT+VBQ==}
+  '@netlify/cache@4.2.5':
+    resolution: {integrity: sha512-ArO1cjRaPe5yJCRc4jXI57EonTYjsTXJyAUzqAmH5zDQIN3veDN28qsIFwleHGXI1teyS5qa8gjPb3igUyOjHw==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/functions@7.1.0':
-    resolution: {integrity: sha512-LUPmfJijJ7HD9Ibtkq9eq8Iss24ufHwG4SwY9vExKb3y1Bq6xVDCZWLegbyWW97Ggh1YYec2jtaLT5YchSH+aA==}
+  '@netlify/functions@7.1.1':
+    resolution: {integrity: sha512-LCfz+px+NaCYsIwMVtiinWtLThPndVJfP92cp3smT+nEVr4tNnt+HfftUbZEa//ID2hDjZxwIkB9D1aROBMV+g==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/runtime-utils@3.2.0':
-    resolution: {integrity: sha512-HKHWxMgvsfrowLaJ7yT9cfwgUW+JqIWnJzI6229jWTayPw9Zo/h25NrRMOym+vAbQrt34j0GAL2Db3uzTnfnRg==}
+  '@netlify/runtime-utils@3.2.1':
+    resolution: {integrity: sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/types@4.1.0':
@@ -4219,17 +4219,16 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@netlify/cache@4.2.4':
+  '@netlify/cache@4.2.5':
     dependencies:
-      '@netlify/runtime-utils': 3.2.0
+      '@netlify/runtime-utils': 3.2.1
 
-  '@netlify/functions@7.1.0':
+  '@netlify/functions@7.1.1':
     dependencies:
-      '@netlify/cache': 4.2.4
-      '@netlify/runtime-utils': 3.2.0
+      '@netlify/cache': 4.2.5
       '@netlify/types': 4.1.0
 
-  '@netlify/runtime-utils@3.2.0': {}
+  '@netlify/runtime-utils@3.2.1': {}
 
   '@netlify/types@4.1.0': {}
 
