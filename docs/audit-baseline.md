@@ -24,37 +24,13 @@ that silently re-accepts it.
 
 ## Accepted advisories
 
-Last reviewed: 2026-12-10 (css-what 7.0.0, svgo 4.1.0)
+Last reviewed: 2026-12-24 (css-what 7.0.0, domutils 3.2.2, css-select 6.0.0,
+svgo 4.1.0)
 
 The astro 5 -> 7 upgrade (#54) cleared all eleven astro-chain entries that used
 to be listed here, including the critical one. See
 [astro-upgrade-analysis.md](astro-upgrade-analysis.md) for how that upgrade was
 verified.
-
-### Pinned exactly by @tailwindcss/typography
-
-| GHSA | Severity | Package | Patched in |
-|---|---|---|---|
-| GHSA-rj75-hqrm-r3gf | moderate | postcss-selector-parser (@tailwindcss/typography > postcss-selector-parser) | >=7.1.6 |
-
-Published 2026-10-05: quadratic-time parsing of flat selectors, which lets a
-crafted selector exhaust CPU. It is unrelated to astro: main on astro 5 fails
-the audit check on it too.
-
-- **Why it cannot be fixed in place.** `@tailwindcss/typography@0.5.20` is the
-  latest release and declares `postcss-selector-parser: 6.0.10` as an exact
-  pin. The patch exists only on the 7.x line, so neither `pnpm update` nor a
-  typography upgrade reaches it. A pnpm override to 7.x would force a major
-  bump on the plugin's parser, and its effect would land in the generated CSS,
-  which none of the build checks inspect.
-- **Why it is not reachable.** The parser runs only at build time, inside the
-  Tailwind plugin, over the selectors in this repo's own stylesheets
-  (`src/styles/typography.css`). The site is statically built and deploys no
-  code that parses selectors at request time, so no attacker-supplied input
-  reaches it.
-
-Remove this entry when typography ships a release on postcss-selector-parser
-7.x; the script reports it as fixable when that happens.
 
 ### Pinned to css-what 7 by svgo
 
@@ -86,6 +62,49 @@ before 8.1.0.
 
 Remove this entry when svgo (or the svgo that astro uses) accepts
 `css-what` >=8.1.0; the script reports it as fixable when that happens.
+
+### Pinned to domutils 3 by css-select 6
+
+| GHSA | Severity | Package | Patched in |
+|---|---|---|---|
+| GHSA-42h4-gpjh-8xhf | high | domutils (astro > svgo > css-select > domutils) | >=4.1.0 |
+| GHSA-67qx-9g9r-35qr | high | domutils (astro > svgo > css-select > domutils) | >=4.1.0 |
+| GHSA-5pwf-qwq7-cwxj | moderate | domutils (astro > svgo > css-select > domutils) | >=4.1.0 |
+| GHSA-f3vc-4w2g-4762 | moderate | domutils (astro > svgo > css-select > domutils) | >=4.1.0 |
+| GHSA-pvqx-4ghw-x6gp | moderate | domutils (astro > svgo > css-select > domutils) | >=4.1.0 |
+| GHSA-qx47-vpjg-465w | moderate | domutils (astro > svgo > css-select > domutils) | >=4.1.0 |
+
+Published 2026-12-22. All six are denial of service on crafted HTML or XML, and
+each names the domutils functions it affects. In table order: quadratic time in
+`removeSubsets()` (CWE-407); nested feed items multiplying media objects until
+memory runs out in `getFeed()` (CWE-770); call stack overflow in `findOne()`,
+`existsOne()` and `getElementById()` (CWE-674); the same overflow in
+`getText()`, `textContent()` and `innerText()` (CWE-674); quadratic time in
+`compareDocumentPosition()` and `uniqueSort()` (CWE-407); and quadratic time in
+`find()`, `findAll()` and the helpers built on `find()` (CWE-407).
+
+- **Why it cannot be fixed in place.** The patch exists only from domutils 4.1.0 on;
+  the first advisory states that 3.x gets no fix. `css-select@6.0.0`, the only
+  6.x release, declares `domutils: ^3.2.2`. css-select 7.0.0 moves to
+  `domutils: ^4.0.2`, but `svgo@4.1.0`, the latest release, declares
+  `css-select: ^6.0.0`. Neither `pnpm update` nor an astro upgrade reaches it.
+  A pnpm override would force a major bump under css-select or svgo.
+- **Why it is not reachable.** domutils is installed only through astro > svgo >
+  css-select, and nothing on that path calls an affected function:
+  - astro imports svgo only inside its opt-in `svgoOptimizer()`, which
+    `astro.config.ts` does not use. A V8 coverage run of `astro build` on
+    2026-12-24 loaded no file from svgo, css-select or domutils.
+  - If svgo did run, it passes css-select its own adapter
+    (`svgo/lib/svgo/css-select-adapter.js`), including its own
+    `removeSubsets()`. css-select 6 uses domutils only as the default adapter
+    when the caller supplies none. The input would be this repo's own SVG files.
+  - The one piece of deployed server code, `netlify/functions/sync-substack.mts`,
+    does parse an external feed, but with `rss-parser`, which does not depend on
+    domutils. The `getFeed()` advisory does not apply to it.
+
+Review this entry if `svgoOptimizer()` is ever enabled, or if a new dependency
+brings in domutils by another path. Remove it when svgo accepts css-select 7
+with `domutils` >=4.1.0; the script reports it as fixable when that happens.
 
 ## Two traps worth knowing (from issue #48)
 

@@ -46,6 +46,8 @@ the headings bold.
 
 Not exercised: no post contains a fenced code block, so the Shiki transformers
 in `astro.config.ts` type-check but render nothing on this site today.
+`@shikijs/transformers` was removed on 2026-12-24 for that reason; only the
+local `transformerFileName` is still configured.
 
 ---
 
